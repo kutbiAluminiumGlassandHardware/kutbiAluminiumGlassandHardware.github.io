@@ -95,7 +95,7 @@ class MainActivity : Activity() {
         locationInput = EditText(this).apply {
             hint = "Project location (e.g. Gottigere, Bengaluru)"
             textSize = 15f
-            singleLine = true
+            setSingleLine(true)
             setPadding(dp(12), 0, dp(12), 0)
             setBackgroundColor(Color.WHITE)
         }
