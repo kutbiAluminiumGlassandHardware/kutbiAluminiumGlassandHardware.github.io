@@ -14,7 +14,7 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 8
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,21 +30,27 @@ jobs:
           PROJECT_SERVICES_JSON: ${{ toJson(github.event.client_payload.services) }}
         shell: python
         run: |
-          import json, os, re, time
+          import json, os, re, time, random
           from pathlib import Path
           from urllib.request import Request, urlopen
-          from urllib.error import HTTPError
-          RESULT_DIR=Path('images/projects/ai-results')
-          API='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent'
-          if not os.environ.get('GEMINI_API_KEY'): raise SystemExit('Missing GEMINI_API_KEY repository secret.')
-          request_id=str(os.environ.get('REQUEST_ID') or '').strip()
-          prompt=str(os.environ.get('PROJECT_PROMPT') or '').strip()
-          default_date=str(os.environ.get('PROJECT_DATE') or time.strftime('%Y-%m-%d'))
-          try: services=json.loads(os.environ.get('PROJECT_SERVICES_JSON') or '[]')
-          except Exception: services=[]
-          if not request_id or not prompt or not isinstance(services,list) or not services: raise SystemExit('Invalid AI project request.')
-          service_text='\\n'.join('- '+str(x) for x in services)
-          instruction=f'''You are the content assistant for Kutbi Aluminium Glass & Hardware in Bengaluru, India.
+          from urllib.error import HTTPError, URLError
+
+          RESULT_DIR = Path('images/projects/ai-results')
+          request_id = str(os.environ.get('REQUEST_ID') or '').strip()
+          prompt = str(os.environ.get('PROJECT_PROMPT') or '').strip()
+          default_date = str(os.environ.get('PROJECT_DATE') or time.strftime('%Y-%m-%d'))
+          try:
+              services = json.loads(os.environ.get('PROJECT_SERVICES_JSON') or '[]')
+          except Exception:
+              services = []
+
+          if not request_id or not prompt or not isinstance(services, list) or not services:
+              raise SystemExit('Invalid AI project request.')
+          if not os.environ.get('GEMINI_API_KEY'):
+              raise SystemExit('Missing GEMINI_API_KEY repository secret.')
+
+          service_text = '\\n'.join('- ' + str(x) for x in services)
+          instruction = f"""You are the content assistant for Kutbi Aluminium Glass & Hardware in Bengaluru, India.
           Convert the user's natural-language project note into the existing Kutbi Add Project fields.
 
           USER PROJECT NOTE:
@@ -55,35 +61,81 @@ jobs:
 
           RULES:
           - Do not invent facts, customer names, building names, measurements, prices, materials, causes, warranties or outcomes.
-          - Preserve the full project address stated by the user. Put the complete address in the Project Area field, including project/building name, street/road, layout/area, locality, city, state and PIN code whenever those details are provided. Never shorten a full address and never invent missing address details. If Bangalore is written, standardize it to Bengaluru.
-          - Choose the most specific service clearly supported by the user's note.
-          - Project title should clearly state the actual work and location, naturally and concisely.
-          - Project description should read like a polished ChatGPT-written Kutbi project description: natural, professional, clear and engaging, with the problem/work performed/location/result presented smoothly. Mention the actual repair, replacement, installation, adjustment or other work done and the practical outcome when supported by the user's note. Do not make it sound robotic or like a keyword list.
-          - Keep the description around 70-120 words.
+          - Preserve the full project address stated by the user. Put the complete address in Project Area, including building/project name, street/road, locality, city, state and PIN whenever provided. Never shorten or invent address details. Standardize Bangalore to Bengaluru.
+          - Choose the most specific service clearly supported by the note.
+          - Write a concise, natural project title stating the actual work and location.
+          - Write a polished, professional description around 70-120 words. Explain the work and practical outcome only when supported.
           - Create a concise SEO title and meta description.
-          - Keywords should be useful phrases directly supported by the project note, service and full project area.
-          - Return JSON only with exactly these keys: title, service, area, date, description, seoTitle, seoDescription, keywords
-          - date should be {default_date} unless the user explicitly gave another project date.
-          - keywords must be an array of 5-12 strings.
-          '''
-          payload={'contents':[{'parts':[{'text':instruction}]}],'generationConfig':{'responseMimeType':'application/json','maxOutputTokens':1200}}
-          rq=Request(API,data=json.dumps(payload).encode(),headers={'x-goog-api-key':os.environ['GEMINI_API_KEY'],'Content-Type':'application/json'},method='POST')
-          try:
-            with urlopen(rq,timeout=120) as response: data=json.loads(response.read().decode())
-          except HTTPError as e:
-            raise SystemExit('Gemini API error '+str(e.code)+': '+e.read().decode('utf-8','replace')[:1000])
-          candidates=data.get('candidates') or []
-          if not candidates: raise SystemExit('Gemini returned no candidates.')
-          parts=((candidates[0].get('content') or {}).get('parts') or [])
-          output=''.join(str(p.get('text','')) for p in parts if isinstance(p,dict)).strip()
-          if not output: raise SystemExit('Gemini returned an empty response.')
-          text=re.sub(r'^\\s*\`\`\`(?:json)?\\s*|\\s*\`\`\`\\s*$','',output,flags=re.I|re.S).strip()
-          result=json.loads(text); service=str(result.get('service') or '').strip()
-          if service not in services: raise SystemExit('AI returned a service outside the approved Add Project list.')
-          result={'id':request_id,'ok':True,'title':str(result.get('title') or '').strip(),'service':service,'area':str(result.get('area') or '').strip(),'date':str(result.get('date') or default_date).strip(),'description':str(result.get('description') or '').strip(),'seoTitle':str(result.get('seoTitle') or '').strip(),'seoDescription':str(result.get('seoDescription') or '').strip(),'keywords':[str(x).strip() for x in (result.get('keywords') or []) if str(x).strip()][:12]}
-          if not result['title'] or not result['area'] or not result['description']: raise SystemExit('AI returned incomplete project details.')
-          RESULT_DIR.mkdir(parents=True,exist_ok=True)
-          (RESULT_DIR/(request_id+'.json')).write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+          - Keywords must be useful phrases directly supported by the note, service and project area.
+          - Return JSON only with exactly these keys: title, service, area, date, description, seoTitle, seoDescription, keywords.
+          - Date should be {default_date} unless the user explicitly gave another date.
+          - Keywords must be an array of 5-12 strings.
+          """
+
+          payload = {
+              'contents': [{'parts': [{'text': instruction}]}],
+              'generationConfig': {'responseMimeType': 'application/json', 'maxOutputTokens': 1200, 'temperature': 0.3}
+          }
+
+          data = None
+          last_error = 'AI service did not return a result.'
+          # Prefer the stable Flash model; automatically fall back if it is busy or unavailable.
+          for model in ('gemini-2.5-flash', 'gemini-2.5-flash-lite'):
+              api = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent'
+              for attempt in range(2):
+                  try:
+                      rq = Request(api, data=json.dumps(payload).encode(), headers={
+                          'x-goog-api-key': os.environ['GEMINI_API_KEY'],
+                          'Content-Type': 'application/json'
+                      }, method='POST')
+                      with urlopen(rq, timeout=35) as response:
+                          data = json.loads(response.read().decode())
+                      if data.get('candidates'):
+                          break
+                      last_error = 'Gemini returned no candidates from ' + model + '.'
+                  except HTTPError as e:
+                      detail = e.read().decode('utf-8', 'replace')[:700]
+                      last_error = 'Gemini API error ' + str(e.code) + ': ' + detail
+                      if e.code not in (408, 429, 500, 502, 503, 504):
+                          break
+                  except (URLError, TimeoutError, OSError) as e:
+                      last_error = 'Gemini connection problem: ' + str(e)[:400]
+                  if attempt == 0:
+                      time.sleep(2 + random.random() * 2)
+              if data and data.get('candidates'):
+                  break
+              data = None
+
+          result = {'id': request_id, 'ok': False, 'error': 'AI could not prepare the project details after retrying. ' + last_error}
+          if data and data.get('candidates'):
+              try:
+                  parts = ((data['candidates'][0].get('content') or {}).get('parts') or [])
+                  output = ''.join(str(p.get('text', '')) for p in parts if isinstance(p, dict)).strip()
+                  if not output:
+                      raise ValueError('Gemini returned an empty response.')
+                  cleaned = re.sub(r'^\\s*```(?:json)?\\s*|\\s*```\\s*$', '', output, flags=re.I | re.S).strip()
+                  generated = json.loads(cleaned)
+                  service = str(generated.get('service') or '').strip()
+                  if service not in services:
+                      raise ValueError('AI selected a service outside the approved Add Project list.')
+                  result = {
+                      'id': request_id, 'ok': True,
+                      'title': str(generated.get('title') or '').strip(),
+                      'service': service,
+                      'area': str(generated.get('area') or '').strip(),
+                      'date': str(generated.get('date') or default_date).strip(),
+                      'description': str(generated.get('description') or '').strip(),
+                      'seoTitle': str(generated.get('seoTitle') or '').strip(),
+                      'seoDescription': str(generated.get('seoDescription') or '').strip(),
+                      'keywords': [str(x).strip() for x in (generated.get('keywords') or []) if str(x).strip()][:12]
+                  }
+                  if not result['title'] or not result['area'] or not result['description']:
+                      raise ValueError('AI returned incomplete project details.')
+              except Exception as e:
+                  result = {'id': request_id, 'ok': False, 'error': 'AI response could not be processed: ' + str(e)[:700]}
+
+          RESULT_DIR.mkdir(parents=True, exist_ok=True)
+          (RESULT_DIR / (request_id + '.json')).write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\\n', encoding='utf-8')
 
       - name: Save AI result
         shell: bash
