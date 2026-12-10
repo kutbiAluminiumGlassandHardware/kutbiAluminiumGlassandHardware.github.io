@@ -12,7 +12,9 @@ async function dispatch(request,t){
  if(!r.ok){var d=await r.json().catch(function(){return{}});throw Error(d.message||('GitHub dispatch error '+r.status));}
 }
 async function get(path,t){
- var r=await fetch(API+path+'?ref='+BRANCH+'&t='+Date.now(),{cache:'no-store',headers:auth(t)}),d=await r.json().catch(function(){return{}});
+ var controller=typeof AbortController!=='undefined'?new AbortController():null, timer=controller?setTimeout(function(){controller.abort()},12000):null;
+ var r;try{r=await fetch(API+path+'?ref='+BRANCH+'&t='+Date.now(),{cache:'no-store',headers:auth(t),signal:controller?controller.signal:undefined})}finally{if(timer)clearTimeout(timer)}
+ var d=await r.json().catch(function(){return{}});
  if(!r.ok)throw Object.assign(Error(d.message||('GitHub error '+r.status)),{status:r.status});
  return d;
 }
@@ -25,17 +27,18 @@ function show(msg,ok){var e=$('result');if(!e)return;e.hidden=false;e.className=
 function serviceOptions(){var s=$('service');return s?Array.prototype.map.call(s.options,function(o){return o.value||o.textContent.trim()}).filter(Boolean):[]}
 async function waitForResult(id,t){
  var path=RESULT_DIR+'/'+id+'.json';
- for(var i=0;i<60;i++){
+ for(var i=0;i<90;i++){
   try{
    var d=await get(path,t),result=JSON.parse(decode(d.content));
    if(result.ok===false)throw Error(result.error||'AI could not generate the project details.');
    return{result:result,sha:d.sha,path:path};
   }catch(e){
    if(e.status!==404)throw e;
+   if(i>0&&i%5===0)show('AI is preparing your project details...\\nChecking progress ('+Math.round(i*2/60)+' minutes). Please keep this page open.');
    await new Promise(function(r){setTimeout(r,2000)});
   }
  }
- throw Error('AI generation is taking longer than expected. Please wait a little and try again.');
+ throw Error('AI did not return a result within 3 minutes. Please try Generate Project Details again. Your photos and existing project records have not been changed.');
 }
 async function generate(){
  var prompt=$('kutbiProjectPrompt')?$('kutbiProjectPrompt').value.trim():'',token=$('token')?$('token').value.trim():'';
