@@ -49,7 +49,7 @@ jobs:
           if not os.environ.get('GEMINI_API_KEY'):
               raise SystemExit('Missing GEMINI_API_KEY repository secret.')
 
-          service_text = '\\n'.join('- ' + str(x) for x in services)
+          service_text = '\n'.join('- ' + str(x) for x in services)
           instruction = f"""You are the content assistant for Kutbi Aluminium Glass & Hardware in Bengaluru, India.
           Convert the user's natural-language project note into the existing Kutbi Add Project fields.
 
@@ -113,7 +113,7 @@ jobs:
                   output = ''.join(str(p.get('text', '')) for p in parts if isinstance(p, dict)).strip()
                   if not output:
                       raise ValueError('Gemini returned an empty response.')
-                  cleaned = re.sub(r'^\\s*```(?:json)?\\s*|\\s*```\\s*$', '', output, flags=re.I | re.S).strip()
+                  cleaned = re.sub(r'^\s*```(?:json)?\s*|\s*```\s*$', '', output, flags=re.I | re.S).strip()
                   generated = json.loads(cleaned)
                   service = str(generated.get('service') or '').strip()
                   if service not in services:
@@ -135,7 +135,7 @@ jobs:
                   result = {'id': request_id, 'ok': False, 'error': 'AI response could not be processed: ' + str(e)[:700]}
 
           RESULT_DIR.mkdir(parents=True, exist_ok=True)
-          (RESULT_DIR / (request_id + '.json')).write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\\n', encoding='utf-8')
+          (RESULT_DIR / (request_id + '.json')).write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
       - name: Save AI result
         shell: bash
