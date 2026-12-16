@@ -1,6 +1,6 @@
 # Kutbi urgent SEO recovery preview — 16 December 2026
 
-**Status: preview only. No live pages changed. No GBP changes.**
+**Status: website recovery revisions approved for publication. Google Business Profile unchanged.**
 
 ## Evidence checked
 - Latest GSC comparison supplied for 14 Nov–13 Dec 2026 shows sliding window repair average position fell from 2.8 to 28.9; aluminium window repair from 1.4 to 5.4; uPVC window repair from 2.4 to 7.1.
@@ -27,12 +27,12 @@
 
 **Consolidate:** overlapping service/problem chooser sections into one uPVC problem-to-service guide; combine repeated component explanations and repair-process sections; merge duplicate FAQ themes while retaining genuinely different uPVC questions.
 
-## Technical and on-page checks before any live release
+## Technical and on-page checks after publication
 1. Recheck canonical, robots/indexability, sitemap inclusion, HTTP status, internal links and rendered main content for all three URLs.
 2. Confirm the sliding repair page remains linked from the homepage and relevant aluminium/uPVC pages.
 3. Keep existing URLs, images, project references, design, colours, navigation, contact features and page functionality.
 4. Do not create new overlapping URLs or add location keywords mechanically.
-5. After user approval of the exact page preview and deployment, inspect the three URLs in Search Console and request indexing for the sliding repair page. Google decides whether and when to index.
+5. After deployment, inspect the three URLs in Search Console and request indexing for the sliding repair page. Google decides whether and when to index.
 
-## Approval boundary
-This pull request contains the recovery proposal only. It does not edit or publish the three live HTML pages. A separate exact page-code preview and your approval are required before any live-page change. No GBP profile or service-list changes are included.
+## Publication scope
+Only these three existing website pages are revised. Existing URLs and the broader site structure remain unchanged. No Google Business Profile profile or service-list changes are included.
