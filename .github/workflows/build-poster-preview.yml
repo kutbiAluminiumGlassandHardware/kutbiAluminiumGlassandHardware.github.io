@@ -1,0 +1,41 @@
+name: Build Kutbi poster preview
+on:
+  push:
+    branches:
+      - poster-preview-dec-21
+    paths:
+      - 'poster-previews/**'
+      - '.github/workflows/build-poster-preview.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: |
+          npm install playwright
+          npx playwright install --with-deps chromium
+      - name: Render poster to PNG
+        run: |
+          cat > /tmp/render.cjs <<'EOF'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            const page = await browser.newPage({viewport:{width:1080,height:1350},deviceScaleFactor:1});
+            await page.goto('file://' + process.cwd() + '/poster-previews/2026-12-21-upvc-sliding-window-bannerghatta.svg');
+            await page.waitForTimeout(3000);
+            await page.screenshot({path:'kutbi-upvc-sliding-window-bannerghatta.png',fullPage:true});
+            await browser.close();
+          })();
+          EOF
+          node /tmp/render.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kutbi-poster-png
+          path: kutbi-upvc-sliding-window-bannerghatta.png
+          retention-days: 7
