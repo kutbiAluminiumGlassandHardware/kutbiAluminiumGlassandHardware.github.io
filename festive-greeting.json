@@ -1,0 +1,12 @@
+{
+  "enabled": false,
+  "festival": "",
+  "heading": "",
+  "message": "",
+  "image": "",
+  "startDate": "",
+  "endDate": "",
+  "showBanner": true,
+  "showPopup": true,
+  "popupOnceDaily": true
+}
