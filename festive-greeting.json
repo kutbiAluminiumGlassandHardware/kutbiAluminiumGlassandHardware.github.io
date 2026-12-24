@@ -1,12 +1,13 @@
 {
-  "enabled": false,
-  "festival": "",
-  "heading": "",
-  "message": "",
-  "image": "",
-  "startDate": "",
-  "endDate": "",
+  "enabled": true,
+  "festival": "Christmas 2026",
+  "heading": "Merry Christmas",
+  "message": "🎄 Merry Christmas 2026 from Kutbi Aluminium Glass & Hardware! 🎄\n\nMay this festive season fill your home with warmth, happiness, peace and prosperity.\n\nAs we celebrate the joy of Christmas, we thank all our valued customers for their continued trust and support. Your confidence inspires us to deliver quality aluminium and uPVC window and door solutions, along with reliable repair and servicing.\n\nWishing you and your family a beautiful Christmas filled with love, laughter and wonderful new beginnings.\n\nWarm Christmas Wishes!\n\nKutbi Aluminium Glass & Hardware\nBengaluru",
+  "image": "images/festivals/1798121071411-1001094035.png",
+  "startDate": "2026-12-24",
+  "endDate": "2026-12-26",
   "showBanner": true,
   "showPopup": true,
-  "popupOnceDaily": true
+  "popupOnceDaily": true,
+  "updatedAt": "2026-12-24T14:04:38.038Z"
 }
