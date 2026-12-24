@@ -5,6 +5,10 @@ var api='https://api.github.com/repos/'+owner+'/'+repo+'/contents/';
 var $=function(id){return document.getElementById(id)};
 var status=$('festiveStatus'),fileInput=$('festiveImage'),preview=$('festivePreview');
 if(!$('festivePublish')||!$('token'))return;
+var openFestive=$('openFestiveManager'),panel=$('festive-manager-panel'),closeFestive=$('closeFestiveManager');
+if(openFestive&&panel){openFestive.addEventListener('click',function(e){e.preventDefault();panel.classList.remove('hidden');panel.scrollIntoView({behavior:'smooth',block:'start'})})}
+if(closeFestive&&panel){closeFestive.addEventListener('click',function(){panel.classList.add('hidden');if(openFestive)openFestive.scrollIntoView({behavior:'smooth',block:'center'})})}
+
 function show(message,ok){status.hidden=false;status.className='result '+(ok?'ok':'err');status.textContent=message}
 function token(){return $('token').value.trim()}
 function encodeBase64(bytes){var binary='',step=0x8000;for(var i=0;i<bytes.length;i+=step)binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+step));return btoa(binary)}
