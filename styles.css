@@ -196,3 +196,9 @@ main .hero .hero-card p{
 .kutbi-internal-links .repair-card-body > span:not(.repair-link){color:#000!important}
 .kutbi-internal-links .kutbi-repair-card{color:#000!important}
 .kutbi-internal-links .repair-link{color:#0b5cab!important}
+
+
+/* Regional page CTA compatibility: match the existing .btn treatment */
+.button{display:inline-block;background:#f28c00;color:#fff;padding:13px 20px;border:0;border-radius:10px;font-weight:750;font-size:15px;line-height:1.35;margin:8px 8px 8px 0;box-shadow:0 8px 18px rgba(0,0,0,.16);text-decoration:none;}
+.button:hover{background:#d97706;color:#fff;text-decoration:none;transform:translateY(-1px);box-shadow:0 10px 22px rgba(0,0,0,.2);}
+.button:focus-visible{outline:3px solid #f7b51d;outline-offset:3px;}
