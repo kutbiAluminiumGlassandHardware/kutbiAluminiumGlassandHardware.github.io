@@ -1,0 +1,5 @@
+{
+  "id": "project-1798903803924-a44rm3",
+  "ok": false,
+  "error": "AI could not prepare the project details after retrying. Gemini API error 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\n    \"status\": \"UNAVAILABLE\"\n  }\n}\n"
+}
